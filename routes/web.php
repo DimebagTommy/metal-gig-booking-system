@@ -14,5 +14,9 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::get('/', function () {
-    return view('welcome');
+    return view('gigs.index');
 });
+
+Route::view('/gigs', 'gigs.index');
+Route::view('/venues', 'venues.index');
+Route::view('/bookings', 'bookings.index');
