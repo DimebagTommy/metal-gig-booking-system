@@ -1,6 +1,10 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\GigController;
+use App\Http\Controllers\VenueController;
+use App\Http\Controllers\BookingController;
+
 
 /*
 |--------------------------------------------------------------------------
@@ -14,9 +18,9 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::get('/', function () {
-    return view('gigs.index');
+    return redirect('/gigs');
 });
 
-Route::view('/gigs', 'gigs.index');
-Route::view('/venues', 'venues.index');
-Route::view('/bookings', 'bookings.index');
+Route::resource('gigs', GigController::class);
+Route::resource('venues', VenueController::class);
+Route::resource('bookings', BookingController::class);
