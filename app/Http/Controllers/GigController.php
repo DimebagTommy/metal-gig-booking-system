@@ -56,19 +56,18 @@ class GigController extends Controller
      */
     public function store(Request $request)
     {
-         $validated = $request->validate([
-        'name' => 'required|string|max:255',
-        'venue_id' => 'required|exists:venues,id',
-        'bands' => 'required|string|max:255',
-        'genre' => 'required|string|max:255',
-        'starts_at' => 'required|date',
-        'ticket_price' => 'required|numeric|min:0'
-    ]);
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'venue_id' => 'required|exists:venues,id',
+            'bands' => 'required|string|max:255',
+            'genre' => 'required|string|max:255',
+            'starts_at' => 'required|date',
+            'ticket_price' => 'required|numeric|min:0',
+        ]);
 
-    Gig::create($validated);
+        Gig::create($validated);
 
-    return redirect()->route('gigs.index')
-        ->with('success', 'Gig created successfully.');
+        return redirect()->route('gigs.index')->with('success', 'Gig created successfully.');
     }
 
     /**
@@ -97,7 +96,7 @@ class GigController extends Controller
      */
     public function update(Request $request, string $id)
     {
-         $gig = Gig::findOrFail($id);
+        $gig = Gig::findOrFail($id);
 
         $validated = $request->validate([
             'name' => 'required|string|max:255',
@@ -105,13 +104,22 @@ class GigController extends Controller
             'bands' => 'required|string|max:255',
             'genre' => 'required|string|max:255',
             'starts_at' => 'required|date',
-            'ticket_price' => 'required|numeric|min:0'
+            'ticket_price' => 'required|numeric|min:0',
         ]);
+
+        $venue = Venue::findOrFail($validated['venue_id']);
+
+        $bookedTickets = $gig->bookings()->sum('quantity');
+
+        if ($venue->capacity < $bookedTickets) {
+            return back()
+                ->withInput()
+                ->with('error', 'The selected venue is too small for the existing ' . $bookedTickets . ' booked tickets.');
+        }
 
         $gig->update($validated);
 
-        return redirect()->route('gigs.index')
-            ->with('success', 'Gig updated successfully.');
+        return redirect()->route('gigs.index')->with('success', 'Gig updated successfully.');
     }
 
     /**
@@ -119,16 +127,14 @@ class GigController extends Controller
      */
     public function destroy(string $id)
     {
-         $gig = Gig::findOrFail($id);
+        $gig = Gig::findOrFail($id);
 
         if ($gig->bookings()->exists()) {
-            return redirect()->route('gigs.index')
-                ->with('error', 'Cannot delete a gig with existing bookings.');
+            return redirect()->route('gigs.index')->with('error', 'Cannot delete a gig with existing bookings.');
         }
 
         $gig->delete();
 
-        return redirect()->route('gigs.index')
-            ->with('success', 'Gig deleted successfully.');
+        return redirect()->route('gigs.index')->with('success', 'Gig deleted successfully.');
     }
 }

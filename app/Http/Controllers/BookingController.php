@@ -28,13 +28,20 @@ class BookingController extends Controller
             'gig_id' => 'required|exists:gigs,id',
             'customer_name' => 'required|string|max:255',
             'email' => 'required|email|max:255',
-            'quantity' => 'required|integer|min:1'
+            'quantity' => 'required|integer|min:1',
         ]);
+
+        $gig = Gig::findOrFail($validated['gig_id']);
+
+        if ($validated['quantity'] > $gig->tickets_left) {
+            return back()
+                ->withInput()
+                ->with('error', 'Not enough tickets available. Only ' . $gig->tickets_left . ' tickets remaining.');
+        }
 
         Booking::create($validated);
 
-        return redirect()->route('bookings.index')
-            ->with('success', 'Booking created successfully.');
+        return redirect()->route('bookings.index')->with('success', 'Booking created successfully.');
     }
 
     public function show(string $id)
@@ -60,13 +67,26 @@ class BookingController extends Controller
             'gig_id' => 'required|exists:gigs,id',
             'customer_name' => 'required|string|max:255',
             'email' => 'required|email|max:255',
-            'quantity' => 'required|integer|min:1'
+            'quantity' => 'required|integer|min:1',
         ]);
+
+        $gig = Gig::findOrFail($validated['gig_id']);
+
+        $availableTickets = $gig->tickets_left;
+
+        if ($booking->gig_id == $gig->id) {
+            $availableTickets += $booking->quantity;
+        }
+
+        if ($validated['quantity'] > $availableTickets) {
+            return back()
+                ->withInput()
+                ->with('error', 'Not enough tickets available. Maximum allowed: ' . $availableTickets);
+        }
 
         $booking->update($validated);
 
-        return redirect()->route('bookings.index')
-            ->with('success', 'Booking updated successfully.');
+        return redirect()->route('bookings.index')->with('success', 'Booking updated successfully.');
     }
 
     public function destroy(string $id)
@@ -75,7 +95,6 @@ class BookingController extends Controller
 
         $booking->delete();
 
-        return redirect()->route('bookings.index')
-            ->with('success', 'Booking deleted successfully.');
+        return redirect()->route('bookings.index')->with('success', 'Booking deleted successfully.');
     }
 }

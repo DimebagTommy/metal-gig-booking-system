@@ -1,7 +1,6 @@
 @extends('layouts.master')
 
 @section('content')
-
     <h1>Gigs</h1>
 
     <a href="{{ route('gigs.create') }}" class="btn btn-primary mb-3">Add Gig</a>
@@ -15,8 +14,7 @@
                 <option value="">All Venues</option>
 
                 @foreach ($venues as $venue)
-                    <option value="{{ $venue->id }}"
-                        @selected(request('venue_id') == $venue->id)>
+                    <option value="{{ $venue->id }}" @selected(request('venue_id') == $venue->id)>
                         {{ $venue->name }}
                     </option>
                 @endforeach
@@ -73,15 +71,26 @@
                     <td>{{ $gig->venue->name }}</td>
                     <td>{{ $gig->starts_at }}</td>
                     <td>€{{ $gig->ticket_price }}</td>
-                    <td>{{ $gig->venue->capacity - $gig->bookings->sum('quantity') }}</td>
+                    <td>
+                        @if ($gig->tickets_left <= 0)
+                            <span class="badge bg-danger">Sold Out</span>
+                        @elseif ($gig->tickets_left <= 10)
+                            <span class="badge bg-warning text-dark">
+                                Only {{ $gig->tickets_left }} left!
+                            </span>
+                        @else
+                            <span class="badge bg-success">
+                                {{ $gig->tickets_left }} available
+                            </span>
+                        @endif
+                    </td>
 
                     <td>
                         <a href="{{ route('gigs.show', $gig->id) }}" class="btn btn-info btn-sm">View</a>
 
                         <a href="{{ route('gigs.edit', $gig->id) }}" class="btn btn-warning btn-sm">Edit</a>
 
-                        <form action="{{ route('gigs.destroy', $gig->id) }}"
-                            method="POST" class="d-inline"
+                        <form action="{{ route('gigs.destroy', $gig->id) }}" method="POST" class="d-inline"
                             onsubmit="return confirm('Are you sure you want to delete this gig?');">
 
                             @csrf
@@ -99,5 +108,4 @@
             @endforelse
         </tbody>
     </table>
-
 @endsection

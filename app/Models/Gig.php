@@ -27,4 +27,9 @@ class Gig extends Model
     {
         return $this->hasMany(Booking::class);
     }
+
+    public function getTicketsLeftAttribute()
+    {
+        return $this->venue->capacity - $this->bookings->sum('quantity');
+    }
 }
